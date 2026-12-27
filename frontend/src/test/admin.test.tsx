@@ -7,7 +7,7 @@ import { post, problem, server } from './server';
 
 function asOwner() {
   server.use(
-    http.get('/api/identity/me', () => HttpResponse.json({ username: 'shopan' })),
+    http.get('/api/identity/me', () => HttpResponse.json({ username: 'swapan' })),
     http.get('/api/content/admin/posts', () => HttpResponse.json([post])),
     http.get('/api/content/admin/posts/p1', () => HttpResponse.json(post)),
   );
@@ -16,7 +16,7 @@ function asOwner() {
 test('visitors get the sign-in form, and a wrong password is explained', async () => {
   server.use(http.post('/api/identity/sign-in', () => problem(401, "That username and password don't match.")));
   renderAt('/admin');
-  await userEvent.type(await screen.findByLabelText('Username'), 'shopan');
+  await userEvent.type(await screen.findByLabelText('Username'), 'swapan');
   await userEvent.type(screen.getByLabelText('Password'), 'wrong');
   await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
   expect(await screen.findByRole('alert')).toHaveTextContent("don't match");

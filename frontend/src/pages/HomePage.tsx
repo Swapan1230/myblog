@@ -13,11 +13,11 @@ export function HomePage() {
   const posts = useQuery(queries.posts({ size: RECENT }));
   return (
     <>
-      <title>Shopan Bhomik</title>
-      <meta name="description" content="The personal site and blog of Shopan Bhomik." />
+      <title>Swapan Bhowmik</title>
+      <meta name="description" content="The personal site and blog of Swapan Bhowmik." />
       <section className="hero">
         <div className="hero-text">
-          <h1>Shopan Bhomik</h1>
+          <h1>Swapan Bhowmik</h1>
           {intro.data && <Markdown>{intro.data.body}</Markdown>}
           <p className="hero-links">
             <Link className="button" to="/posts">

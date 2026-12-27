@@ -25,4 +25,4 @@ create table pages (
 
 insert into pages (name, body) values
     ('home', 'This is where I write things down.'),
-    ('about', 'I''m Shopan Bhomik, and this is my personal site.');
+    ('about', 'I''m Swapan Bhowmik, and this is my personal site.');

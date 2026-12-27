@@ -1,6 +1,6 @@
 import type { APIRequestContext, Page } from '@playwright/test';
 
-const username = process.env.ADMIN_USERNAME ?? 'shopan';
+const username = process.env.ADMIN_USERNAME ?? 'swapan';
 const password = process.env.ADMIN_PASSWORD ?? 'local-only-password';
 
 export async function signIn(page: Page) {

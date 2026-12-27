@@ -1,6 +1,6 @@
 # My Blog
 
-The personal site and blog of Shopan Bhomik, for [www.shopanbhomik.com](https://www.shopanbhomik.com).
+The personal site and blog of Swapan Bhowmik, for [www.swapanbhowmik.com](https://www.swapanbhowmik.com).
 
 Visitors read posts, comment and send messages. The owner writes, publishes and moderates at `/admin`.
 
@@ -13,7 +13,7 @@ scripts/build.sh --skip-tests
 docker compose up --build --detach --wait
 ```
 
-Open http://localhost:8080. Sign in at http://localhost:8080/admin with `shopan` and `local-only-password`. The local site starts with three example posts, which are never added to the live site.
+Open http://localhost:8080. Sign in at http://localhost:8080/admin with `swapan` and `local-only-password`. The local site starts with three example posts, which are never added to the live site.
 
 To stop it, run `docker compose down`. Add `--volumes` to delete its data as well.
 

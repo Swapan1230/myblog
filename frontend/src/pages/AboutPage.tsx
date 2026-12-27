@@ -6,7 +6,7 @@ import { QueryState } from '../components/QueryState';
 export function AboutPage() {
   return (
     <div className="page">
-      <title>About · Shopan Bhomik</title>
+      <title>About · Swapan Bhowmik</title>
       <h1>About</h1>
       <QueryState query={useQuery(queries.page('about'))}>{(page) => <Markdown>{page.body}</Markdown>}</QueryState>
     </div>

@@ -16,7 +16,7 @@ export function AdminLayout() {
   if (owner.error instanceof ApiError && owner.error.status === 401) return <SignIn />;
   return (
     <div className="page page-wide">
-      <title>Admin · Shopan Bhomik</title>
+      <title>Admin · Swapan Bhowmik</title>
       <meta name="robots" content="noindex" />
       <QueryState query={owner}>
         {() => (

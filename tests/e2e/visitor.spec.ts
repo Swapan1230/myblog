@@ -22,7 +22,7 @@ test('AC-02: a post opens from the list and never runs code from its text', asyn
     await page.goto('/posts');
     await page.getByRole('link', { name: title }).click();
     await expect(page).toHaveURL(`/posts/${post.slug}`);
-    await expect(page).toHaveTitle(`${title} · Shopan Bhomik`);
+    await expect(page).toHaveTitle(`${title} · Swapan Bhowmik`);
     await expect(page.getByRole('heading', { name: 'Wide things' })).toBeVisible();
     expect(await page.evaluate(() => 'hacked' in window)).toBe(false);
     await expectNoSidewaysScroll(page);

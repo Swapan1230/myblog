@@ -2,7 +2,7 @@
 # Checks a deployed site from the outside (AC-13).
 # Usage: scripts/check-live.sh [DOMAIN]
 set -euo pipefail
-domain=${1:-shopanbhomik.com}
+domain=${1:-swapanbhowmik.com}
 site="https://www.$domain"
 
 fetch() { curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 5 --max-time 15 "$@"; }

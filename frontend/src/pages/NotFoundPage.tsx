@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 export function NotFoundPage() {
   return (
     <div className="page">
-      <title>Not found · Shopan Bhomik</title>
+      <title>Not found · Swapan Bhowmik</title>
       <meta name="robots" content="noindex" />
       <h1>There's nothing here</h1>
       <p>

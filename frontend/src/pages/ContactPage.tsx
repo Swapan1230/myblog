@@ -16,7 +16,7 @@ export function ContactPage() {
   const errors = fieldErrors(send.error);
   return (
     <div className="page">
-      <title>Contact · Shopan Bhomik</title>
+      <title>Contact · Swapan Bhowmik</title>
       <h1>Contact</h1>
       {send.isSuccess ? (
         <p className="notice" role="status">

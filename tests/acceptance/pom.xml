@@ -10,7 +10,7 @@
     <relativePath/>
   </parent>
 
-  <groupId>com.shopanbhomik.myblog</groupId>
+  <groupId>com.swapanbhowmik.myblog</groupId>
   <artifactId>acceptance-tests</artifactId>
   <version>1.0.0</version>
   <description>Checks the acceptance criteria against a running site</description>

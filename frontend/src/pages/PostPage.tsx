@@ -18,7 +18,7 @@ export function PostPage() {
       <QueryState query={query} loading="Loading the post…">
         {(post) => (
           <>
-            <title>{`${post.title} · Shopan Bhomik`}</title>
+            <title>{`${post.title} · Swapan Bhowmik`}</title>
             <meta name="description" content={post.summary} />
             <article>
               <header className="post-header">

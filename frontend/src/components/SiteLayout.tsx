@@ -21,7 +21,7 @@ export function SiteLayout() {
       </a>
       <header className="site-header">
         <Link to="/" className="site-name">
-          Shopan Bhomik
+          Swapan Bhowmik
         </Link>
         <nav aria-label="Main">
           <NavLink to="/posts">Posts</NavLink>
@@ -33,7 +33,7 @@ export function SiteLayout() {
         <Outlet />
       </main>
       <footer className="site-footer">
-        <p>© {new Date().getFullYear()} Shopan Bhomik</p>
+        <p>© {new Date().getFullYear()} Swapan Bhowmik</p>
         <nav aria-label="Footer">
           <a href="/feed.xml">RSS feed</a>
           <Link to="/admin">Owner sign-in</Link>

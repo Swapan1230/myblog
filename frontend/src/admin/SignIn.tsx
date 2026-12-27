@@ -19,7 +19,7 @@ export function SignIn() {
   const errors = fieldErrors(signIn.error);
   return (
     <div className="page">
-      <title>Sign in · Shopan Bhomik</title>
+      <title>Sign in · Swapan Bhowmik</title>
       <meta name="robots" content="noindex" />
       <h1>Sign in</h1>
       <form onSubmit={submit} noValidate>

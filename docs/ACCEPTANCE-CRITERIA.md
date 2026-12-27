@@ -14,5 +14,5 @@
 | AC-10 | Pages have no serious accessibility faults and fit a 375 px wide phone. | `visitor.spec.ts` |
 | AC-11 | With 50 simultaneous users, 95% of public API calls finish within 300 ms and under 1% fail. | `public-api.js` |
 | AC-12 | A change that fails any test cannot be deployed. A failed deployment rolls back. | `Jenkinsfile`, `plan.tftest.hcl` |
-| AC-13 | The site uses HTTPS, and shopanbhomik.com redirects to www. | `check-live.sh` |
+| AC-13 | The site uses HTTPS, and swapanbhowmik.com redirects to www. | `check-live.sh` |
 | AC-14 | AWS sends an email before spending passes the monthly budget. | `budget.tf` |

@@ -42,7 +42,7 @@ services:
     environment:
       PORT: 8081
       DB_HOST: db
-      ADMIN_USERNAME: ${ADMIN_USERNAME:-shopan}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-swapan}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-local-only-password}
       SECURE_COOKIE: "false"
 

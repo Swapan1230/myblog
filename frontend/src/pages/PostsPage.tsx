@@ -26,7 +26,7 @@ export function PostsPage() {
 
   return (
     <div className="page">
-      <title>Posts · Shopan Bhomik</title>
+      <title>Posts · Swapan Bhowmik</title>
       <h1>Posts</h1>
       <div className="filters">
         <form role="search" onSubmit={search}>

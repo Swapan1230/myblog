@@ -10,7 +10,7 @@
     <relativePath/>
   </parent>
 
-  <groupId>com.shopanbhomik.myblog</groupId>
+  <groupId>com.swapanbhowmik.myblog</groupId>
   <artifactId>my-blog-backend</artifactId>
   <version>1.0.0</version>
   <packaging>pom</packaging>
@@ -29,7 +29,7 @@
   <dependencyManagement>
     <dependencies>
       <dependency>
-        <groupId>com.shopanbhomik.myblog</groupId>
+        <groupId>com.swapanbhowmik.myblog</groupId>
         <artifactId>platform</artifactId>
         <version>${project.version}</version>
       </dependency>

@@ -5,7 +5,7 @@ variable "region" {
 
 variable "domain" {
   type    = string
-  default = "shopanbhomik.com"
+  default = "swapanbhowmik.com"
 }
 
 variable "create_dns_zone" {
@@ -26,7 +26,7 @@ variable "monthly_budget_usd" {
 
 variable "admin_username" {
   type    = string
-  default = "shopan"
+  default = "swapan"
 }
 
 variable "instance_type" {
