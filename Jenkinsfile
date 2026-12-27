@@ -74,6 +74,8 @@ pipeline {
         stage('Performance test') {
             steps {
                 sh 'k6 run --quiet tests/performance/public-api.js'
+                // Frees the port, because the next stage can wait a long time for an answer.
+                sh 'docker compose down --volumes'
             }
         }
 
