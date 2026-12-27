@@ -4,10 +4,11 @@ This creates paid AWS resources. In us-east-1 they come to about $33 a month at 
 
 ## 1. Prepare
 
-1. Create an AWS account, turn on multi-factor sign-in for it, and choose the Free or Paid plan. **On the Free plan, AWS closes the site after 6 months or when the credits run out, whichever comes first.** Change to the Paid plan before then to keep it online.
+1. Use your AWS account, or create one, and turn on multi-factor sign-in for it. **On the AWS Free plan, AWS closes the site after 6 months or when the credits run out, whichever comes first.** Change to the Paid plan before then to keep it online.
 2. Buy `shopanbhomik.com`, in Route 53 or anywhere else.
 3. Install the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [OpenTofu](https://opentofu.org/docs/intro/install/), Docker, Java 25, Maven, Node 22 and `jq`.
 4. Sign in on your computer with an administrator account: `aws login` or `aws configure sso`. Never paste AWS keys into a chat or a file in this repository.
+5. Get the code: `git clone https://github.com/Swapan1230/myblog.git`, then `cd myblog`.
 
 ## 2. Create the site
 
