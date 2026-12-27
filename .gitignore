@@ -1,0 +1,16 @@
+target/
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.env
+*.pem
+.terraform/
+*.tfstate*
+*.tfplan
+terraform.tfvars
+results/
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,15 @@
+{
+	admin off
+}
+
+import site.caddy
+import health
+
+www.{$DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
+	import site
+}
+
+{$DOMAIN} {
+	redir https://www.{$DOMAIN}{uri} permanent
+}

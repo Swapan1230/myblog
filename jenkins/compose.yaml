@@ -1,0 +1,22 @@
+# Jenkins on your own computer, at http://localhost:8090
+name: my-blog-jenkins
+
+services:
+  jenkins:
+    build: .
+    # Root is needed to use the Docker engine of this computer. Keep the port on 127.0.0.1.
+    user: root
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOME: /var/jenkins_home
+    ports:
+      - "127.0.0.1:8090:8080"
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - jenkins:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins:

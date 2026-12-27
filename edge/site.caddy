@@ -1,0 +1,55 @@
+# Shared by local.caddy and production.caddy.
+(site) {
+	encode zstd gzip
+
+	header {
+		Content-Security-Policy "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	handle /api/identity/* {
+		reverse_proxy {$IDENTITY_UPSTREAM}
+	}
+	handle /api/content/* {
+		reverse_proxy {$CONTENT_UPSTREAM}
+	}
+	handle /api/engagement/* {
+		reverse_proxy {$ENGAGEMENT_UPSTREAM}
+	}
+	handle /api/* {
+		respond "Not found" 404
+	}
+
+	handle /feed.xml {
+		rewrite * /api/content/feed.xml
+		reverse_proxy {$CONTENT_UPSTREAM}
+	}
+	handle /sitemap.xml {
+		rewrite * /api/content/sitemap.xml
+		reverse_proxy {$CONTENT_UPSTREAM}
+	}
+
+	handle {
+		root * /srv
+		@versioned path /assets/*
+		header @versioned Cache-Control "public, max-age=31536000, immutable"
+		@page not path /assets/*
+		header @page Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	handle_errors 502 503 504 {
+		header Content-Type application/problem+json
+		respond `{"status":503,"detail":"This part of the site is restarting. Try again in a minute."}` 503
+	}
+}
+
+(health) {
+	http://127.0.0.1:2020 {
+		respond ok
+	}
+}
