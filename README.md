@@ -6,11 +6,10 @@ Visitors read posts, comment and send messages. The owner writes, publishes and 
 
 ## Run it on your computer
 
-You need Docker, Java 25, Maven and Node 22.
+You need only Docker.
 
 ```sh
-scripts/build.sh --skip-tests
-docker compose up --build --detach --wait
+scripts/run-local.sh
 ```
 
 Open http://localhost:8080. Sign in at http://localhost:8080/admin with `swapan` and `local-only-password`. The local site starts with three example posts, which are never added to the live site.
@@ -40,6 +39,8 @@ browser ── Caddy (HTTPS, React files)
 - A post keeps its address when its title changes.
 
 ## Tests
+
+These need Java 25, Maven and Node 22. `scripts/build.sh` builds with them instead of Docker.
 
 | Kind | Command | Needs the site running |
 | --- | --- | --- |
