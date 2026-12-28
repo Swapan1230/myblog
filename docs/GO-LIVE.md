@@ -5,7 +5,7 @@ This creates paid AWS resources. In us-east-1 they come to about $33 a month at 
 ## 1. Prepare
 
 1. Use your AWS account, or create one, and turn on multi-factor sign-in for it. **On the AWS Free plan, AWS closes the site after 6 months or when the credits run out, whichever comes first.** Change to the Paid plan before then to keep it online.
-2. Buy `swapanbhowmik.com`, in Route 53 or anywhere else.
+2. `swapanbhowmik.com` was bought in Route 53 on December 28, 2026. Sign in to the same AWS account in step 4.
 3. Install the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [OpenTofu](https://opentofu.org/docs/intro/install/), Docker, Java 25, Maven, Node 22 and `jq`.
 4. Sign in on your computer with an administrator account: `aws login` or `aws configure sso`. Never paste AWS keys into a chat or a file in this repository.
 5. Get the code: `git clone https://github.com/Swapan1230/myblog.git`, then `cd myblog`.
@@ -17,7 +17,7 @@ cp infra/aws/terraform.tfvars.example infra/aws/terraform.tfvars   # then fill i
 scripts/setup-aws.sh
 ```
 
-The script asks before it creates anything. If you bought the domain outside Route 53, enter the name servers it prints on that company's site. HTTPS starts working once the domain points to the server, which can take a few hours.
+The script asks before it creates anything. HTTPS starts working once the domain points to the server, which can take a few minutes.
 
 ```sh
 scripts/check-live.sh
