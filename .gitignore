@@ -6,7 +6,9 @@ test-results/
 playwright-report/
 .env
 *.pem
+jenkins/server_key*
 .terraform/
+.terraform.lock.hcl
 *.tfstate*
 *.tfplan
 terraform.tfvars

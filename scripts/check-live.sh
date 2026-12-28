@@ -7,7 +7,7 @@ site="https://www.$domain"
 
 fetch() { curl --fail --silent --show-error --retry 5 --retry-all-errors --retry-delay 5 --max-time 15 "$@"; }
 
-fetch "$site/" | grep -q '<div id="root">'
+[[ "$(fetch "$site/")" == *'<div id="root">'* ]] || { echo "$site does not show the blog" >&2; exit 1; }
 for path in /api/content/posts /api/engagement/comments?postSlug=none /api/identity/jwks.json /feed.xml /sitemap.xml; do
   fetch --output /dev/null "$site$path"
   echo "OK $path"

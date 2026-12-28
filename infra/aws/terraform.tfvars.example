@@ -1,4 +1,0 @@
-alert_email = "you@example.com"
-
-# false because swapanbhowmik.com was bought in Route 53, which already made its DNS zone.
-create_dns_zone = false

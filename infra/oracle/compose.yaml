@@ -1,0 +1,107 @@
+# The live site on one server. The my-blog command runs it.
+name: my-blog
+
+x-container: &container
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+
+x-service: &service
+  <<: *container
+  mem_limit: 900m
+  depends_on:
+    db-init:
+      condition: service_completed_successfully
+
+services:
+  # The database has no open port. Only the services can reach it.
+  db:
+    <<: *container
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -U postgres -h 127.0.0.1
+      interval: 2s
+      retries: 30
+
+  db-init:
+    image: my-blog/db-init
+    build: ../db-init
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?}
+      CONTENT_DB_PASSWORD: ${CONTENT_DB_PASSWORD:?}
+      ENGAGEMENT_DB_PASSWORD: ${ENGAGEMENT_DB_PASSWORD:?}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  identity:
+    <<: *service
+    image: my-blog/identity-service:${TAG:?}
+    build:
+      context: ../../backend
+      args: { SERVICE: identity-service }
+    environment:
+      PORT: 8081
+      DB_HOST: db
+      DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?}
+      ADMIN_USERNAME: swapan
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY:?}
+
+  content:
+    <<: *service
+    image: my-blog/content-service:${TAG:?}
+    build:
+      context: ../../backend
+      args: { SERVICE: content-service }
+    environment:
+      PORT: 8082
+      DB_HOST: db
+      DB_PASSWORD: ${CONTENT_DB_PASSWORD:?}
+      IDENTITY_URL: http://identity:8081
+      SITE_URL: https://www.${DOMAIN:?}
+
+  engagement:
+    <<: *service
+    image: my-blog/engagement-service:${TAG:?}
+    build:
+      context: ../../backend
+      args: { SERVICE: engagement-service }
+    environment:
+      PORT: 8083
+      DB_HOST: db
+      DB_PASSWORD: ${ENGAGEMENT_DB_PASSWORD:?}
+      IDENTITY_URL: http://identity:8081
+      CONTENT_URL: http://content:8082
+
+  web:
+    <<: *container
+    image: my-blog/web:${TAG:?}
+    build:
+      context: ../..
+      dockerfile: edge/Dockerfile
+    environment:
+      CADDY_CONFIG: production
+      DOMAIN: ${DOMAIN:?}
+      IDENTITY_UPSTREAM: identity:8081
+      CONTENT_UPSTREAM: content:8082
+      ENGAGEMENT_UPSTREAM: engagement:8083
+    ports: ["80:80", "443:443"]
+    volumes:
+      - certificates:/data
+    depends_on:
+      identity: { condition: service_healthy }
+      content: { condition: service_healthy }
+      engagement: { condition: service_healthy }
+
+volumes:
+  db:
+  certificates:

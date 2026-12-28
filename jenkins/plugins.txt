@@ -4,5 +4,6 @@ git
 job-dsl
 junit
 pipeline-graph-view
+ssh-credentials
 workflow-aggregator
 workflow-multibranch

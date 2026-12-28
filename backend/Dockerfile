@@ -1,5 +1,4 @@
-# The jar is built by Maven first. Nothing runs in this image build, so an Intel or AMD computer can
-# build the ARM image that the AWS server needs.
+# The jar is built by Maven first.
 FROM eclipse-temurin:25-jre-alpine
 ARG SERVICE
 COPY --chown=10001:10001 ${SERVICE}/target/${SERVICE}.jar /app/app.jar

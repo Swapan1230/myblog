@@ -1,0 +1,13 @@
+#cloud-config
+# Runs once, when the server first starts. The log is /var/log/cloud-init-output.log.
+package_update: true
+packages: [docker.io, docker-compose-v2, docker-buildx, git, curl, openssl]
+write_files:
+  - path: /etc/my-blog/settings
+    permissions: "0600"
+    content: |
+      DOMAIN=${domain}
+      BACKUP_URL=${backup_url}
+runcmd:
+  - git clone ${repository_url} /opt/my-blog
+  - /opt/my-blog/infra/oracle/server/install.sh

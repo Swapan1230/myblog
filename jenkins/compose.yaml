@@ -14,9 +14,15 @@ services:
       - "127.0.0.1:8090:8080"
     extra_hosts:
       - host.docker.internal:host-gateway
+    secrets: [server_key]
     volumes:
       - jenkins:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
+
+# Make it with: ssh-keygen -t ed25519 -N "" -C jenkins -f jenkins/server_key
+secrets:
+  server_key:
+    file: ./server_key
 
 volumes:
   jenkins:

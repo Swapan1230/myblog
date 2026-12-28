@@ -1,16 +1,23 @@
 package com.swapanbhowmik.myblog.identity;
 
 import com.nimbusds.jose.JOSEException;
-import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.KeyFactory;
+import java.security.interfaces.RSAPrivateCrtKey;
+import java.security.interfaces.RSAPublicKey;
+import java.security.spec.RSAPublicKeySpec;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.converter.RsaKeyConverters;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -27,12 +34,21 @@ class SessionTokens {
     record Token(String value, Instant expiresAt) {}
 
     @Bean
-    RSAKey signingKey(IdentityProperties properties) throws JOSEException {
+    RSAKey signingKey(IdentityProperties properties) throws JOSEException, GeneralSecurityException {
         var pem = properties.session().privateKey();
         RSAKey key = pem == null || pem.isBlank()
                 ? new RSAKeyGenerator(2048).generate()
-                : JWK.parseFromPEMEncodedObjects(pem).toRSAKey();
+                : readKey(pem);
         return new RSAKey.Builder(key).keyIDFromThumbprint().build();
+    }
+
+    /** Reads a PKCS #8 key, which starts with BEGIN PRIVATE KEY. The public half is part of it. */
+    static RSAKey readKey(String pem) throws GeneralSecurityException {
+        var bytes = pem.getBytes(StandardCharsets.US_ASCII);
+        var privateKey = (RSAPrivateCrtKey) RsaKeyConverters.pkcs8().convert(new ByteArrayInputStream(bytes));
+        var publicKey = KeyFactory.getInstance("RSA")
+                .generatePublic(new RSAPublicKeySpec(privateKey.getModulus(), privateKey.getPublicExponent()));
+        return new RSAKey.Builder((RSAPublicKey) publicKey).privateKey(privateKey).build();
     }
 
     @Bean

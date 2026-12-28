@@ -7,13 +7,10 @@ COPY --from=node:22-trixie-slim /usr/local /usr/local
 COPY --from=docker:29-cli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=docker:29-cli /usr/local/libexec/docker/cli-plugins /usr/local/libexec/docker/cli-plugins
 COPY --from=grafana/k6:2.4.0 /usr/bin/k6 /usr/local/bin/k6
-COPY --from=amazon/aws-cli:latest /usr/local/aws-cli /usr/local/aws-cli
 ARG TARGETARCH
 ADD --unpack=true https://github.com/opentofu/opentofu/releases/download/v1.13.13/tofu_1.13.13_linux_${TARGETARCH}.tar.gz /opt/tofu/
 RUN ln -s /opt/tofu/tofu /usr/local/bin/tofu \
- && ln -s /usr/share/maven/bin/mvn /usr/local/bin/mvn \
- && ln -s /usr/local/aws-cli/v2/current/bin/aws /usr/local/bin/aws \
- && apt-get update && apt-get install -y --no-install-recommends jq && rm -rf /var/lib/apt/lists/*
+ && ln -s /usr/share/maven/bin/mvn /usr/local/bin/mvn
 
 # Keep this version equal to the one in tests/e2e/package.json.
 ENV PLAYWRIGHT_BROWSERS_PATH=/opt/browsers

@@ -1,53 +1,70 @@
 # Go live
 
-This creates paid AWS resources. In us-east-1 they come to about $33 a month at the prices of December 2026, and a new AWS account gets up to $200 in credits. The domain is about $16 a year and credits may not cover it.
+The site runs on one Always Free server at Oracle Cloud. The server costs nothing. The DNS zone that AWS made for `swapanbhowmik.com` costs $0.50 a month, and the domain renews once a year.
 
 ## 1. Prepare
 
-1. Use your AWS account, or create one, and turn on multi-factor sign-in for it. **On the AWS Free plan, AWS closes the site after 6 months or when the credits run out, whichever comes first.** Change to the Paid plan before then to keep it online.
-2. `swapanbhowmik.com` was bought in Route 53 on December 28, 2026. Sign in to the same AWS account in step 4.
-3. Install the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), [OpenTofu](https://opentofu.org/docs/intro/install/), Docker, Java 25, Maven, Node 22 and `jq`.
-4. Sign in on your computer with an administrator account: `aws login` or `aws configure sso`. Never paste AWS keys into a chat or a file in this repository.
-5. Get the code: `git clone https://github.com/Swapan1230/myblog.git`, then `cd myblog`.
+1. Create an [Oracle Cloud account](https://signup.cloud.oracle.com/). Oracle asks for a phone number and a credit card, and does not charge the card unless you upgrade. Choose the home region with care, because free servers exist only there.
+2. Make a key on your computer, if you have none. It opens a terminal on the server:
 
-## 2. Create the site
+   ```sh
+   ssh-keygen -t ed25519
+   cat ~/.ssh/id_ed25519.pub
+   ```
+
+   The second command shows the public key. Never share the file without `.pub`.
+
+## 2. Create the server
+
+1. Open [this link](https://cloud.oracle.com/resourcemanager/stacks/create?zipUrl=https://github.com/Swapan1230/myblog/archive/refs/heads/main.zip) and sign in. Oracle's Resource Manager reads the files in `infra/oracle` and creates everything in them.
+2. Set **Working directory** to the folder that ends in `infra/oracle`.
+3. Paste the public key into `ssh_public_key`. Leave the other fields as they are.
+4. Turn on **Run apply** and create the stack.
+
+If it stops with **Out of host capacity**, Oracle has no free server left at that moment. Edit the stack, set `availability_domain` to 2 or 3, and apply again, or wait a few hours. Upgrading the account to Pay As You Go usually solves it, and the free limits stay free.
+
+## 3. Point the domain to it
+
+The finished job shows `server_address`. In the [Route 53 zone](https://console.aws.amazon.com/route53/v2/hostedzones) of `swapanbhowmik.com`, create two **A** records with that address: one with an empty name and one named `www`.
+
+## 4. Check it
+
+The server needs about 15 minutes to install and build the site. To follow it:
 
 ```sh
-cp infra/aws/terraform.tfvars.example infra/aws/terraform.tfvars   # then fill it in
-scripts/setup-aws.sh
+ssh ubuntu@swapanbhowmik.com tail -f /var/log/cloud-init-output.log
 ```
 
-The script asks before it creates anything. HTTPS starts working once the domain points to the server, which can take a few minutes.
+Then run `scripts/check-live.sh` on your computer. If HTTPS does not work 10 minutes after you made the records, run `sudo docker restart my-blog-web-1` on the server.
+
+Sign in as `swapan` at https://www.swapanbhowmik.com/admin with this password:
 
 ```sh
-scripts/check-live.sh
-```
-
-## 3. Sign in
-
-Read the admin password, then sign in as `swapan` at https://www.swapanbhowmik.com/admin:
-
-```sh
-aws ssm get-parameter --name /my-blog/admin-password --with-decryption --query Parameter.Value --output text
+ssh ubuntu@swapanbhowmik.com sudo my-blog password
 ```
 
 Write the home and About text under **Pages**, then publish a first post.
 
-## 4. Start Jenkins
+## 5. Start Jenkins
 
 ```sh
-aws iam create-access-key --user-name my-blog-jenkins
+ssh-keygen -t ed25519 -N "" -C jenkins -f jenkins/server_key
+ssh ubuntu@swapanbhowmik.com "sudo my-blog allow-jenkins '$(cat jenkins/server_key.pub)'"
 cp jenkins/.env.example jenkins/.env   # then fill it in
 docker compose -f jenkins/compose.yaml up --build --detach
 ```
 
-Open http://localhost:8090. Jenkins finds new commits within 5 minutes and tests them. On `main` it then waits for you to press **Deploy**.
+Open http://localhost:8090. Jenkins finds new commits within 5 minutes and tests them. On `main` it then waits for you to press **Deploy**. Its key can start a deployment and nothing else.
 
 ## Later
 
-- **Go back to an older version:** `scripts/deploy.sh <commit>`, with the first 12 characters of the commit id. AWS keeps the last 5 versions.
-- **Downtime:** each service stops for up to a minute while its new version starts, because one small server has no room for two copies.
-- **Open a terminal on the server:** `aws ssm start-session --target <instance id>`. There is no SSH.
-- **Backups:** AWS keeps one day of database backups. On the Paid plan, set `backup_days = 7` in `terraform.tfvars` and run `scripts/setup-aws.sh` again.
-- **More servers:** the services share one server's network. A second server needs a load balancer, which adds about $16 a month or more.
-- **Remove everything:** turn off `deletion_protection` in `infra/aws/database.tf`, apply it, then run `tofu destroy` in `infra/aws`. The database leaves a final snapshot, which costs a little until you delete it.
+These run on the server, after `ssh ubuntu@swapanbhowmik.com`.
+
+- **Go back to an older version:** `sudo my-blog deploy <commit>`.
+- **Downtime:** the site stops for up to a minute while a new version starts.
+- **Backups:** the databases are saved every day at 07:00 UTC, on the server and in the `my-blog-backups` bucket in Object Storage, which keeps 30 days. `sudo my-blog backup` makes one now.
+- **Restore:** in the bucket, choose **Create Pre-Authenticated Request** for a backup, then run `sudo my-blog restore "<address>"`.
+- **If Oracle takes the server back:** Oracle may do this when a free server stays under 20% use for 7 days. Apply the stack again, restore the newest backup, and change the two A records. A Pay As You Go account lowers this risk.
+- **Sign in to Oracle at least once a month.** Oracle may close a free account that is not used for 30 days.
+- **Keep the repository public.** The server downloads the code from GitHub without signing in.
+- **Remove everything:** download the backups, empty the bucket, then choose **Destroy** on the stack.

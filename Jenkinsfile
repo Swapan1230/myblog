@@ -38,9 +38,9 @@ pipeline {
                         }
                     }
                 }
-                stage('AWS plan') {
+                stage('Server plan') {
                     steps {
-                        dir('infra/aws') {
+                        dir('infra/oracle') {
                             sh 'tofu fmt -check -recursive'
                             sh 'tofu init -backend=false -input=false'
                             sh 'tofu test'
@@ -88,16 +88,10 @@ pipeline {
                 message 'Put this version online?'
                 ok 'Deploy'
             }
-            environment {
-                AWS_REGION = 'us-east-1'
-            }
             steps {
-                withCredentials([usernamePassword(
-                        credentialsId: 'aws',
-                        usernameVariable: 'AWS_ACCESS_KEY_ID',
-                        passwordVariable: 'AWS_SECRET_ACCESS_KEY')]) {
-                    sh 'scripts/push-images.sh "$TAG"'
-                    sh 'scripts/deploy.sh "$TAG"'
+                // The server builds the version itself, and goes back to the old one if it does not start.
+                withCredentials([sshUserPrivateKey(credentialsId: 'server', keyFileVariable: 'KEY')]) {
+                    sh 'ssh -i "$KEY" -o IdentitiesOnly=yes -o ServerAliveInterval=30 -o StrictHostKeyChecking=accept-new ubuntu@swapanbhowmik.com "$TAG"'
                 }
                 sh 'scripts/check-live.sh'
             }

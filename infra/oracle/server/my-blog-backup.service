@@ -1,0 +1,7 @@
+[Unit]
+Description=Back up the My Blog databases
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/my-blog backup

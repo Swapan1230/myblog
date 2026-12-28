@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# Runs the live site on the server. Use it with sudo.
+#   my-blog deploy [COMMIT]         build and start a commit of main, or go back to an older one
+#   my-blog backup                  save the databases here and in Oracle Object Storage
+#   my-blog restore FILE|ADDRESS    replace the databases with a backup
+#   my-blog password                show the admin password
+#   my-blog allow-jenkins "KEY"     let this public key deploy, and nothing else
+#   my-blog status | logs [SERVICE]
+set -euo pipefail
+umask 077
+export HOME=/root
+
+code=/opt/my-blog
+state=/etc/my-blog
+backups=/var/backups/my-blog
+services=(identity-service content-service engagement-service web)
+databases=(identity content engagement)
+
+fail() { echo "$*" >&2; exit 1; }
+
+site() {
+  TAG=${TAG:-$(cat "$state/version" 2>/dev/null || echo none)} docker compose \
+    --env-file "$state/settings" --env-file "$state/secrets" --file "$code/infra/oracle/compose.yaml" "$@"
+}
+
+# Uses the code, settings and images of one version together.
+start_version() {
+  git -C "$code" checkout --quiet --force --detach "$1" || return
+  echo "$1" >"$state/version"
+  site up --detach --remove-orphans --wait --wait-timeout 300
+}
+
+build_version() {
+  local tag=$1 service
+  for service in "${services[@]}"; do
+    docker image inspect "my-blog/$service:$tag" >/dev/null 2>&1 && continue
+    git -C "$code" checkout --quiet --force --detach "$tag" &&
+      "$code/scripts/build-in-docker.sh" &&
+      TAG=$tag site build
+    return
+  done
+  echo "Version $tag is already built."
+}
+
+remove_old_versions() {
+  local tag service
+  docker image ls my-blog/web --format '{{.CreatedAt}}\t{{.Tag}}' | sort -r | cut -f2 | tail -n +6 | while read -r tag; do
+    [[ "$tag" == "$(cat "$state/version")" ]] && continue
+    for service in "${services[@]}"; do docker image rm "my-blog/$service:$tag" >/dev/null 2>&1 || true; done
+  done
+  docker image prune --force >/dev/null
+}
+
+deploy() {
+  local wanted=${1:-} old new
+  [[ -z "$wanted" || "$wanted" =~ ^[0-9a-f]{7,40}$ ]] || fail "Give a commit id, such as 51f37e804d98."
+  git -C "$code" fetch --quiet origin main
+  new=$(git -C "$code" rev-parse --verify --quiet "${wanted:-origin/main}^{commit}") || fail "There is no commit $wanted."
+  git -C "$code" merge-base --is-ancestor "$new" origin/main || fail "Only commits of main can go live."
+  new=${new:0:12}
+  old=$(cat "$state/version" 2>/dev/null || true)
+
+  echo "Building $new"
+  if ! build_version "$new"; then
+    [[ -z "$old" ]] || git -C "$code" checkout --quiet --force --detach "$old"
+    fail "Building $new failed. The site was not changed."
+  fi
+  echo "Starting $new"
+  if ! start_version "$new"; then
+    site logs --tail 40 >&2 || true
+    [[ -n "$old" && "$old" != "$new" ]] || fail "Version $new did not start."
+    echo "Version $new did not start. Going back to $old." >&2
+    start_version "$old" || fail "Version $old did not start either. See: my-blog logs"
+    fail "Version $new did not start, so $old is live again."
+  fi
+  install -m 755 "$code/infra/oracle/server/my-blog" /usr/local/bin/my-blog
+  remove_old_versions
+  echo "Version $new is live."
+}
+
+save_databases() {
+  local file=$1 dir db
+  dir=$(mktemp -d)
+  for db in "${databases[@]}"; do
+    site exec -T db pg_dump --username postgres --format custom "$db" >"$dir/$db.dump" || { rm -r "$dir"; fail "Could not read database $db."; }
+  done
+  mkdir -p "$backups"
+  tar --create --file "$file" --directory "$dir" "${databases[@]/%/.dump}"
+  rm -r "$dir"
+}
+
+backup() {
+  local file
+  file="$backups/my-blog-$(date -u +%Y-%m-%d-%H%M%S).tar"
+  save_databases "$file"
+  # Seven copies stay here. Oracle Object Storage keeps 30 days.
+  find "$backups" -name 'my-blog-*.tar' | sort -r | tail -n +8 | xargs --no-run-if-empty rm
+  # shellcheck disable=SC1091
+  source "$state/settings"
+  curl --fail --silent --show-error --retry 5 --upload-file "$file" "$BACKUP_URL$(basename "$file")"
+  echo "Saved $file and uploaded it."
+}
+
+restore() {
+  local from=${1:?Give a backup file or its address} dir db
+  dir=$(mktemp -d)
+  # shellcheck disable=SC2064
+  trap "rm -rf '$dir'" EXIT
+  if [[ "$from" == https://* ]]; then
+    curl --fail --silent --show-error --output "$dir/backup.tar" "$from"
+    from="$dir/backup.tar"
+  fi
+  tar --extract --file "$from" --directory "$dir" "${databases[@]/%/.dump}" || fail "This is not a complete backup."
+
+  save_databases "$backups/before-restore.tar"
+  echo "Saved the current databases in $backups/before-restore.tar"
+  site stop identity content engagement
+  for db in "${databases[@]}"; do
+    site exec -T db pg_restore --username postgres --dbname "$db" --role "$db" --no-owner --clean --if-exists \
+      --single-transaction <"$dir/$db.dump" || { site up --detach --wait; fail "Database $db was not restored, so it is unchanged. The ones before it were."; }
+  done
+  site up --detach --wait
+  echo "The backup is restored."
+}
+
+allow_jenkins() {
+  local key=${1:-} file=/home/ubuntu/.ssh/authorized_keys
+  [[ "$key" =~ ^ssh-ed25519\ [A-Za-z0-9+/=]+(\ [A-Za-z0-9@._-]*)?$ ]] || fail "Give the public key in quotes. It starts with ssh-ed25519."
+  grep -qF "$(cut -d' ' -f2 <<<"$key")" "$file" && fail "This key is already allowed."
+  echo "restrict,command=\"sudo /usr/local/bin/my-blog deploy \\\"\$SSH_ORIGINAL_COMMAND\\\"\" $key" >>"$file"
+  echo "Jenkins can now deploy."
+}
+
+main() {
+  [[ $EUID == 0 ]] || fail "Run this with sudo."
+  local command=${1:-help}
+  shift || true
+  case "$command" in
+    deploy | backup | restore)
+      exec 9>/run/my-blog.lock
+      flock --wait 1800 9 || fail "Another deployment or backup is still running."
+      "$command" "$@"
+      ;;
+    password) sed -n 's/^ADMIN_PASSWORD=//p' "$state/secrets" ;;
+    allow-jenkins) allow_jenkins "$@" ;;
+    status) site ps ;;
+    logs) site logs --tail 200 "$@" ;;
+    *) sed -n '2,9s/^# \{0,1\}//p' "$0" ;;
+  esac
+}
+
+main "$@"
+exit

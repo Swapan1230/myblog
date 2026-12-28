@@ -31,7 +31,7 @@ browser ── Caddy (HTTPS, React files)
 | `backend` | Three Spring Boot services, and `platform`, the security and error code they share |
 | `edge` | Caddy settings |
 | `tests` | Acceptance, end-to-end and performance tests |
-| `infra` | OpenTofu code for AWS, and the job that creates the databases |
+| `infra` | The Oracle Cloud server and what runs on it, and the job that creates the databases |
 | `jenkins` | Jenkins with everything the pipeline needs |
 
 - The identity service signs the owner in and sets a signed session cookie that scripts cannot read. The other services check the cookie with the identity service's public key.
@@ -49,7 +49,7 @@ These need Java 25, Maven and Node 22. `scripts/build.sh` builds with them inste
 | Acceptance | `mvn -f tests/acceptance/pom.xml test` | Yes |
 | End-to-end | `cd tests/e2e && npm ci && npx playwright install chromium && npx playwright test` | Yes |
 | Performance | `k6 run tests/performance/public-api.js` | Yes |
-| AWS plan | `cd infra/aws && tofu init -backend=false && tofu test` | No |
+| Server plan | `cd infra/oracle && tofu init -backend=false && tofu test` | No |
 
 Start the site with `MAX_SUBMISSIONS=1000` before you run the acceptance and end-to-end tests several times. Otherwise the limit on comments and messages stops them. Do not run them against the live site, because they add and remove posts.
 
@@ -57,4 +57,6 @@ Each test names the acceptance criterion it checks, such as `AC-04`. The full li
 
 ## Put it online
 
-Follow [docs/GO-LIVE.md](docs/GO-LIVE.md).
+The live site runs on one free Oracle Cloud server. Follow [docs/GO-LIVE.md](docs/GO-LIVE.md).
+
+The `aws-hosting` branch keeps the earlier AWS version, which costs about $33 a month.
