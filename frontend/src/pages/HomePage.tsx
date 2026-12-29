@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { queries } from '../api/queries';
+import photo from '../assets/swapan-bhowmik.jpg';
 import { Markdown } from '../components/Markdown';
 import { PostList } from '../components/PostList';
 import { QueryState } from '../components/QueryState';
@@ -18,6 +19,7 @@ export function HomePage() {
       <section className="hero">
         <div className="hero-text">
           <h1>Swapan Bhowmik</h1>
+          <img className="portrait" src={photo} alt="Portrait of Swapan Bhowmik" width={352} height={352} />
           {intro.data && <Markdown>{intro.data.body}</Markdown>}
           <p className="hero-links">
             <Link className="button" to="/posts">

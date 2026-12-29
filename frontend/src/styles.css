@@ -156,6 +156,17 @@ nav a {
   font-size: clamp(3rem, 7.5vw, 6rem);
   line-height: 0.95;
 }
+/* A photo with a stitched edge, like the drawing beside it. */
+.portrait {
+  display: block;
+  width: clamp(8rem, 14vw, 11rem);
+  height: auto;
+  margin-top: 1.5rem;
+  padding: 0.4rem;
+  border: 3px dashed var(--stitch-gold);
+  border-radius: 50%;
+  object-fit: cover;
+}
 .hero .prose {
   font-size: 1.25rem;
   margin-top: 1.25rem;
@@ -184,6 +195,7 @@ nav a {
   min-height: 26rem;
   max-height: 40rem;
   display: block;
+  align-self: end;
 }
 @media (max-width: 44rem) {
   .hero {
