@@ -28,9 +28,14 @@ variable "domain" {
 }
 
 variable "repository_url" {
-  description = "Public address of the code. The server downloads and builds it."
+  description = "SSH address of the private code. The server downloads it with its own read-only deploy key."
   type        = string
-  default     = "https://github.com/Swapan1230/myblog.git"
+  default     = "git@github.com:Swapan1230/myblog.git"
+
+  validation {
+    condition     = can(regex("^git@github\\.com:[A-Za-z0-9._/-]+\\.git$", var.repository_url))
+    error_message = "Use the SSH address, such as git@github.com:owner/name.git."
+  }
 }
 
 variable "availability_domain" {

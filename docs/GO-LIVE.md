@@ -16,18 +16,28 @@ The site runs on one Always Free server at Oracle Cloud. The server costs nothin
 
 ## 2. Create the server
 
-1. Open [this link](https://cloud.oracle.com/resourcemanager/stacks/create?zipUrl=https://github.com/Swapan1230/myblog/archive/refs/heads/main.zip) and sign in. Oracle's Resource Manager reads the files in `infra/oracle` and creates everything in them.
-2. Set **Working directory** to the folder that ends in `infra/oracle`.
+1. On your computer, run `git archive --format=zip --output=oracle-server.zip HEAD:infra/oracle` in the project folder.
+2. In Oracle's [Resource Manager](https://cloud.oracle.com/resourcemanager/stacks/create), choose **My configuration**, then **.Zip file**, and upload `oracle-server.zip`.
 3. Paste the public key into `ssh_public_key`. Leave the other fields as they are.
 4. Turn on **Run apply** and create the stack.
 
 If it stops with **Out of host capacity**, Oracle has no free server left at that moment. Edit the stack, set `availability_domain` to 2 or 3, and apply again, or wait a few hours. Upgrading the account to Pay As You Go usually solves it, and the free limits stay free.
 
-## 3. Point the domain to it
+## 3. Let the server read the code
+
+The repository is private, so the server makes its own key and waits until GitHub accepts it. Show the public half:
+
+```sh
+ssh ubuntu@<server_address> sudo cat /etc/my-blog/github-key.pub
+```
+
+Add it in the repository under [**Settings**, **Deploy keys**](https://github.com/Swapan1230/myblog/settings/keys). Leave **Allow write access** off. The server continues within a minute.
+
+## 4. Point the domain to it
 
 The finished job shows `server_address`. In the [Route 53 zone](https://console.aws.amazon.com/route53/v2/hostedzones) of `swapanbhowmik.com`, create two **A** records with that address: one with an empty name and one named `www`.
 
-## 4. Check it
+## 5. Check it
 
 The server needs about 15 minutes to install and build the site. To follow it:
 
@@ -45,7 +55,7 @@ ssh ubuntu@swapanbhowmik.com sudo my-blog password
 
 Write the home and About text under **Pages**, then publish a first post.
 
-## 5. Start Jenkins
+## 6. Start Jenkins
 
 ```sh
 ssh-keygen -t ed25519 -N "" -C jenkins -f jenkins/server_key
@@ -66,5 +76,5 @@ These run on the server, after `ssh ubuntu@swapanbhowmik.com`.
 - **Restore:** in the bucket, choose **Create Pre-Authenticated Request** for a backup, then run `sudo my-blog restore "<address>"`.
 - **If Oracle takes the server back:** Oracle may do this when a free server stays under 20% use for 7 days. Apply the stack again, restore the newest backup, and change the two A records. A Pay As You Go account lowers this risk.
 - **Sign in to Oracle at least once a month.** Oracle may close a free account that is not used for 30 days.
-- **Keep the repository public.** The server downloads the code from GitHub without signing in.
+- **Keep the deploy key in GitHub.** Without it, the server cannot download new versions. A new server makes a new key.
 - **Remove everything:** download the backups, empty the bucket, then choose **Destroy** on the stack.

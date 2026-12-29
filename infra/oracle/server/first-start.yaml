@@ -8,6 +8,23 @@ write_files:
     content: |
       DOMAIN=${domain}
       BACKUP_URL=${backup_url}
+  - path: /etc/my-blog/github-host
+    content: |
+      github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+  - path: /usr/local/sbin/my-blog-install
+    permissions: "0755"
+    content: |
+      #!/usr/bin/env bash
+      # Downloads the private code with a key made here, then starts the site. Running it again is safe.
+      set -euo pipefail
+      key=/etc/my-blog/github-key
+      [[ -f $key ]] || ssh-keygen -q -t ed25519 -N "" -C my-blog-server -f $key
+      ssh="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=20 -o UserKnownHostsFile=/etc/my-blog/github-host"
+      until [[ -d /opt/my-blog/.git ]] || git clone --quiet --config core.sshCommand="$ssh" ${repository_url} /opt/my-blog; do
+        echo "Waiting for GitHub to accept this read-only deploy key:"
+        cat $key.pub
+        sleep 30
+      done
+      /opt/my-blog/infra/oracle/server/install.sh
 runcmd:
-  - git clone ${repository_url} /opt/my-blog
-  - /opt/my-blog/infra/oracle/server/install.sh
+  - /usr/local/sbin/my-blog-install

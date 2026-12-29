@@ -91,3 +91,11 @@ run "private_keys_are_refused" {
   }
   expect_failures = [var.ssh_public_key]
 }
+
+run "the_code_needs_an_ssh_address" {
+  command = plan
+  variables {
+    repository_url = "https://github.com/owner/name.git"
+  }
+  expect_failures = [var.repository_url]
+}
