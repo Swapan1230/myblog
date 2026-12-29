@@ -81,6 +81,10 @@ services:
       DB_PASSWORD: ${ENGAGEMENT_DB_PASSWORD:?}
       IDENTITY_URL: http://identity:8081
       CONTENT_URL: http://content:8082
+      # "my-blog email" saves these. Without them, messages are only saved in the admin area.
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_TO: ${MAIL_TO:-}
 
   web:
     <<: *container

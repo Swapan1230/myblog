@@ -55,7 +55,17 @@ ssh ubuntu@swapanbhowmik.com sudo my-blog password
 
 Write the home and About text under **Pages**, then publish a first post.
 
-## 6. Start Jenkins
+## 6. Get contact messages by email
+
+Messages are always saved in the admin area under **Messages**. To get them by email as well, make a [Google app password](https://myaccount.google.com/apppasswords), which needs 2-Step Verification on that Google account. Then run this and answer its questions:
+
+```sh
+ssh -t ubuntu@swapanbhowmik.com sudo my-blog email
+```
+
+To stop the emails, delete the app password in your Google account.
+
+## 7. Start Jenkins
 
 ```sh
 ssh-keygen -t ed25519 -N "" -C jenkins -f jenkins/server_key

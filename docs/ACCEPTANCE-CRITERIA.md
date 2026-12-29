@@ -17,3 +17,4 @@
 | AC-13 | The site uses HTTPS, and swapanbhowmik.com redirects to www. | `check-live.sh` |
 | AC-14 | The server stays within Oracle's Always Free limits. | `plan.tftest.hcl` |
 | AC-15 | The databases are backed up every day outside the server, and a backup can be restored. | `my-blog backup`, `my-blog restore` |
+| AC-16 | Each contact message is emailed to the owner, and a mail problem never loses one. | `MessageMailerTest` |

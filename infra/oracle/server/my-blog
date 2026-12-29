@@ -4,6 +4,7 @@
 #   my-blog backup                  save the databases here and in Oracle Object Storage
 #   my-blog restore FILE|ADDRESS    replace the databases with a backup
 #   my-blog password                show the admin password
+#   my-blog email                   choose the Gmail account that sends you contact messages
 #   my-blog allow-jenkins "KEY"     let this public key deploy, and nothing else
 #   my-blog status | logs [SERVICE]
 set -euo pipefail
@@ -19,8 +20,10 @@ databases=(identity content engagement)
 fail() { echo "$*" >&2; exit 1; }
 
 site() {
+  local mail=()
+  [[ ! -f "$state/mail" ]] || mail=(--env-file "$state/mail")
   TAG=${TAG:-$(cat "$state/version" 2>/dev/null || echo none)} docker compose \
-    --env-file "$state/settings" --env-file "$state/secrets" --file "$code/infra/oracle/compose.yaml" "$@"
+    --env-file "$state/settings" --env-file "$state/secrets" "${mail[@]}" --file "$code/infra/oracle/compose.yaml" "$@"
 }
 
 # Uses the code, settings and images of one version together.
@@ -131,12 +134,28 @@ allow_jenkins() {
   echo "Jenkins can now deploy."
 }
 
+email() {
+  local address='^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+$' from password to
+  read -rp "Gmail address that sends the messages: " from
+  [[ "$from" =~ $address ]] || fail "That is not an email address."
+  read -rp "Address that receives them [$from]: " to
+  to=${to:-$from}
+  [[ "$to" =~ $address ]] || fail "That is not an email address."
+  read -rsp "Google app password (16 letters, not shown while you type): " password
+  echo
+  password=${password//[[:space:]]/}
+  [[ "$password" =~ ^[a-z]{16}$ ]] || fail "An app password has 16 letters. Your normal password does not work here."
+  printf 'MAIL_USERNAME=%s\nMAIL_PASSWORD=%s\nMAIL_TO=%s\n' "$from" "$password" "$to" >"$state/mail"
+  site up --detach --wait --wait-timeout 300 engagement
+  echo "Done. Contact messages now go to $to, usually within a minute."
+}
+
 main() {
   [[ $EUID == 0 ]] || fail "Run this with sudo."
   local command=${1:-help}
   shift || true
   case "$command" in
-    deploy | backup | restore)
+    deploy | backup | restore | email)
       exec 9>/run/my-blog.lock
       flock --wait 1800 9 || fail "Another deployment or backup is still running."
       "$command" "$@"
@@ -145,7 +164,7 @@ main() {
     allow-jenkins) allow_jenkins "$@" ;;
     status) site ps ;;
     logs) site logs --tail 200 "$@" ;;
-    *) sed -n '2,9s/^# \{0,1\}//p' "$0" ;;
+    *) sed -n '2,10s/^# \{0,1\}//p' "$0" ;;
   esac
 }
 
