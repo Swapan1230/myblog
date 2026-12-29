@@ -57,11 +57,13 @@ Write the home and About text under **Pages**, then publish a first post.
 
 ## 6. Get contact messages by email
 
-Messages are always saved in the admin area under **Messages**. To get them by email as well, make a [Google app password](https://myaccount.google.com/apppasswords), which needs 2-Step Verification on that Google account. Then run this and answer its questions:
+Messages are always saved in the admin area under **Messages**. To get them by email as well, make a [Google app password](https://myaccount.google.com/apppasswords), which needs 2-Step Verification on that Google account. Then run this with your Gmail address and paste the app password when it asks:
 
 ```sh
-ssh -t ubuntu@swapanbhowmik.com sudo my-blog email
+ssh -t ubuntu@swapanbhowmik.com sudo my-blog email <gmail address>
 ```
+
+It sends you a test email first, and saves the password only if Gmail accepts it.
 
 To stop the emails, delete the app password in your Google account.
 

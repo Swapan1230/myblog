@@ -4,7 +4,7 @@
 #   my-blog backup                  save the databases here and in Oracle Object Storage
 #   my-blog restore FILE|ADDRESS    replace the databases with a backup
 #   my-blog password                show the admin password
-#   my-blog email                   choose the Gmail account that sends you contact messages
+#   my-blog email [GMAIL] [TO]      email contact messages to you, through your Gmail account
 #   my-blog allow-jenkins "KEY"     let this public key deploy, and nothing else
 #   my-blog status | logs [SERVICE]
 set -euo pipefail
@@ -141,21 +141,27 @@ allow_jenkins() {
 }
 
 email() {
-  local address='^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+$' from password to
-  read -rp "Gmail address that sends the messages: " from
-  [[ "$from" =~ $address ]] || fail "That is not an email address."
-  read -rp "Address that receives them [$from]: " to
-  to=${to:-$from}
-  [[ "$to" =~ $address ]] || fail "That is not an email address."
-  read -rsp "Google app password (16 letters, not shown while you type): " password
+  local pattern='^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+$' from=${1:-} to password
+  [[ -n "$from" ]] || read -rp "Your Gmail address: " from
+  to=${2:-$from}
+  [[ "$from" =~ $pattern && "$to" =~ $pattern ]] || fail "That is not an email address."
+  echo "Make an app password at https://myaccount.google.com/apppasswords"
+  read -rsp "Paste it here and press Return (nothing shows): " password
   echo
   password=${password//[[:space:]]/}
   [[ "$password" =~ ^[a-z]{16}$ ]] || fail "An app password has 16 letters. Your normal password does not work here."
-  # Waiting for the answers must not block backups.
+
+  echo "Sending a test email to $to"
+  printf 'From: %s\nTo: %s\nSubject: Your blog can send email\n\nContact messages from your blog will arrive here.\n' "$from" "$to" |
+    curl --silent --show-error --max-time 60 --ssl-reqd --config <(printf 'user = "%s:%s"\n' "$from" "$password") \
+      --mail-from "$from" --mail-rcpt "$to" --upload-file - smtp://smtp.gmail.com:587 ||
+    fail "Gmail did not accept it, so nothing was changed. Check the address and the app password, then try again."
+
+  # Only now, so that waiting for the password never blocks a backup or a second try.
   lock
   printf 'MAIL_USERNAME=%s\nMAIL_PASSWORD=%s\nMAIL_TO=%s\n' "$from" "$password" "$to" >"$state/mail"
   site up --detach --wait --wait-timeout 300 engagement
-  echo "Done. Contact messages now go to $to, usually within a minute."
+  echo "Done. Contact messages now go to $to."
 }
 
 main() {
@@ -167,7 +173,7 @@ main() {
       lock
       "$command" "$@"
       ;;
-    email) email ;;
+    email) email "$@" ;;
     password) sed -n 's/^ADMIN_PASSWORD=//p' "$state/secrets" ;;
     allow-jenkins) allow_jenkins "$@" ;;
     status) site ps ;;
